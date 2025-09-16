@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Visualisation{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center text-primary">Visualisation des contrats</h2>
+
+    <div class="table-responsive shadow-sm p-3 mb-5 bg-white rounded">
+        <table class="table table-hover table-bordered">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>Contrat</th>
+                    <th>Mois</th>
+                    <th>Année</th>
+                    <th>Consommation (kWh)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in consos %}
+                <tr class="text-center">
+                    <td>{{ c.numero_contrat }}</td>
+                    <td>{{ c.mois }}</td>
+                    <td>{{ c.annee }}</td>
+                    <td>{{ c.valeur }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

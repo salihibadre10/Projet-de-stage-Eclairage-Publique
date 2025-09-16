@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Importer une facture{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center text-success">Importer une facture Excel</h2>
+
+    <div class="card shadow-sm p-4 mb-5 bg-white rounded">
+        <form id="formFacture" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Choisir un fichier Excel (.xlsx)</label>
+                <input type="file" class="form-control" name="fichier_excel" accept=".xlsx" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Importer la facture</button>
+        </form>
+    </div>
+
+    <div id="message" class="alert" style="display:none;"></div>
+</div>
+
+<script>
+document.getElementById("formFacture").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const messageDiv = document.getElementById("message");
+    messageDiv.style.display = "none";
+
+    try {
+        const response = await fetch("/facture", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+        messageDiv.style.display = "block";
+
+        if(response.ok) {
+            messageDiv.className = "alert alert-success";
+            messageDiv.textContent = result.message;
+            this.reset();
+        } else {
+            messageDiv.className = "alert alert-danger";
+            messageDiv.textContent = result.error || "Erreur lors de l'importation.";
+        }
+    } catch(err) {
+        messageDiv.style.display = "block";
+        messageDiv.className = "alert alert-danger";
+        messageDiv.textContent = "Erreur : " + err.message;
+    }
+});
+</script>
+{% endblock %}

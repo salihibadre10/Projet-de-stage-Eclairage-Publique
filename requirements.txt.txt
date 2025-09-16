@@ -1,0 +1,18 @@
+flask
+flask_sqlalchemy
+flask_cors
+pandas
+openpyxl
+gunicorn
+date
+datetime
+BytesIO
+request
+jsonify
+render_template
+json 
+send_file
+os
+re
+React
+{ ueEffect, useState }

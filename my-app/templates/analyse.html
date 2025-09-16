@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Analyse{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center text-success">Analyse de consommation</h2>
+
+    <div class="card shadow-sm p-4 mb-5 bg-white rounded">
+        <h5 class="card-title">Paramètres de l'analyse</h5>
+        <form id="formAnalyse">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="contrat" class="form-label">Contrat</label>
+                    <input type="text" class="form-control" id="contrat" name="contrat">
+                </div>
+                <div class="col-md-4">
+                    <label for="type_periode" class="form-label">Type de période</label>
+                    <select class="form-select" id="type_periode" name="type_periode">
+                        <option value="mensuelle">Mensuelle</option>
+                        <option value="annuelle">Annuelle</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="periode" class="form-label">Période (YYYY ou MM-YYYY)</label>
+                    <input type="text" class="form-control" id="periode" name="periode">
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="seuil" class="form-label">Seuil</label>
+                    <input type="number" class="form-control" id="seuil" name="seuil" value="0">
+                </div>
+                <div class="col-md-4">
+                    <label for="nb_annees" class="form-label">Nombre d'années</label>
+                    <input type="number" class="form-control" id="nb_annees" name="nb_annees" value="1">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Lancer l'analyse</button>
+        </form>
+    </div>
+
+    <div id="resultatAnalyse" class="table-responsive shadow-sm p-3 mb-5 bg-white rounded" style="display:none;">
+        <h5 class="text-center text-info">Résultats de l'analyse</h5>
+        <table class="table table-hover table-bordered">
+            <thead class="table-info text-center">
+                <tr>
+                    <th>Contrat</th>
+                    <th>Valeur précédente</th>
+                    <th>Valeur actuelle</th>
+                    <th>Variation</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="corpsTableauAnalyse">
+                <!-- Les résultats seront insérés ici par JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById("formAnalyse").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const formData = {
+        contrat: document.getElementById("contrat").value,
+        type_periode: document.getElementById("type_periode").value,
+        periode: document.getElementById("periode").value,
+        seuil: document.getElementById("seuil").value,
+        nb_annees: document.getElementById("nb_annees").value
+    };
+
+    try {
+        const response = await fetch("/analyse", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) throw new Error("Erreur lors de l'analyse");
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "analyse.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    } catch(err) {
+        alert(err.message);
+    }
+});
+</script>
+
+{% endblock %}

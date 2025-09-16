@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Saisie de contrat{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center text-primary">Saisie d'un nouveau contrat</h2>
+
+    <div class="card shadow-sm p-4 mb-5 bg-white rounded">
+        <form id="formSaisie">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Numéro de contrat</label>
+                    <input type="text" class="form-control" name="numero_contrat" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Année mise en service</label>
+                    <input type="text" class="form-control" name="Annee_mise_en_service">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Adresse</label>
+                    <input type="text" class="form-control" name="adresse">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Latitude</label>
+                    <input type="text" class="form-control" name="latitude">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Longitude</label>
+                    <input type="text" class="form-control" name="longitude">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Numéro compteur</label>
+                    <input type="text" class="form-control" name="numero_compteur">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Calibre</label>
+                    <input type="text" class="form-control" name="calibre">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Code logique</label>
+                    <input type="text" class="form-control" name="code_logique">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Puissance installée</label>
+                    <input type="text" class="form-control" name="puissance_installee">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Source alimentation</label>
+                    <input type="text" class="form-control" name="src_alimentation">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nombre de départ</label>
+                    <input type="text" class="form-control" name="nombre_de_depart">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Mode de pose</label>
+                    <input type="text" class="form-control" name="mode_de_pose">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Type enveloppe</label>
+                    <input type="text" class="form-control" name="type_enveloppe">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Dimensions</label>
+                    <input type="text" class="form-control" name="dimensions">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nombre de compartiments</label>
+                    <input type="text" class="form-control" name="nombre_de_compartiments">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Enregistrer le contrat</button>
+        </form>
+    </div>
+
+    <div id="message" class="alert" style="display:none;"></div>
+</div>
+
+<script>
+document.getElementById("formSaisie").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const formData = Object.fromEntries(new FormData(this));
+    
+    try {
+        const response = await fetch("/saisie", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+        const messageDiv = document.getElementById("message");
+        messageDiv.style.display = "block";
+
+        if(response.ok) {
+            messageDiv.className = "alert alert-success";
+            messageDiv.textContent = result.message;
+            this.reset();
+        } else {
+            messageDiv.className = "alert alert-danger";
+            messageDiv.textContent = result.message || result.error;
+        }
+    } catch(err) {
+        alert("Erreur lors de l'enregistrement : " + err.message);
+    }
+});
+</script>
+{% endblock %}
